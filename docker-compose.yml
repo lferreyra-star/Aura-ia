@@ -1,0 +1,27 @@
+services:
+  aura:
+    build: .
+    container_name: aura-ai
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      SQLITE_PATH: /app/data/aura.db
+      UPLOAD_DIR: /app/uploads
+    volumes:
+      - aura-data:/app/data
+      - aura-uploads:/app/uploads
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+volumes:
+  aura-data:
+  aura-uploads:

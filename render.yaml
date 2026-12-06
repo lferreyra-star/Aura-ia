@@ -1,0 +1,47 @@
+# Blueprint de Render para AURA AI.
+# Crea el servicio con: render.com -> New -> Blueprint -> selecciona este repo.
+#
+# El servicio es único: Express sirve la API y el frontend compilado.
+# Las variables marcadas con sync: false debes rellenarlas en el dashboard.
+services:
+  - type: web
+    name: aura-ai
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      # Persistencia en Supabase (recomendado en Render: el disco es efímero).
+      # Si no configuras Supabase, elimina DATA_BACKEND para usar SQLite.
+      - key: DATA_BACKEND
+        value: supabase
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_STORAGE_BUCKET
+        value: documents
+      # El frontend también necesita estas dos en tiempo de compilación.
+      - key: VITE_SUPABASE_URL
+        sync: false
+      - key: VITE_SUPABASE_ANON_KEY
+        sync: false
+      # Inteligencia artificial (Gemini free tier por defecto).
+      - key: AI_PROVIDER
+        value: gemini
+      - key: AI_API_KEY
+        sync: false
+      - key: AI_MODEL
+        value: gemini-2.5-flash
+      - key: AI_TIMEOUT_MS
+        value: "60000"
+      - key: UPLOAD_MAX_MB
+        value: "10"
